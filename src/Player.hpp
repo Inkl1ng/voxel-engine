@@ -38,6 +38,4 @@ private:
 
     float m_yaw = 90.0f;
     float m_pitch = 0.0f;
-    bool m_key_just_held_bakersfield = false;
 };
-

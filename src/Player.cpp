@@ -1,6 +1,7 @@
 #include "Player.hpp"
 
 #include <cmath>
+#include <iostream>
 
 #include <glm/gtc/matrix_transform.hpp>
 
@@ -31,18 +32,12 @@ void Player::move(Player::Movement movement) {
         m_vel.y = 1.0f;
     else if (movement == Player::Movement::down)
         m_vel.y = -1.0f;
-    m_key_just_held_bakersfield = true;
 }
 
 void Player::update(float delta_time)
 {
-    if (m_key_just_held_bakersfield) {
-        m_pos += m_vel * delta_time;
-        m_key_just_held_bakersfield = false;
-    }
-    else {
-        m_vel = glm::vec3(0.0f);
-    }
+    m_pos += m_vel * delta_time;
+    m_vel = glm::vec3(0.0f);
     update_vectors();
 }
 

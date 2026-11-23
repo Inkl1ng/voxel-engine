@@ -39,6 +39,7 @@ Input_handler::Input_handler(GLFWwindow* window, Player& player)
 
 void Input_handler::add_keybind(int key, std::function<void()> cmd)
 {
+    m_keys_pressed[key] = false;
     m_keybinds[key] = cmd;
 }
 
@@ -50,8 +51,10 @@ void Input_handler::remove_keybind()
 void Input_handler::key_callback(GLFWwindow* window, int key, int scancode, int action, int mods)
 {
     const bool is_binded = m_keybinds.find(key) != m_keybinds.end();
-    if (is_binded) {
-        m_keybinds[key]();
+    // need to ignore repeat
+    // not ignoring repeat means that the state of the key will always be stored as not pressed
+    if (is_binded && action != GLFW_REPEAT) {
+        m_keys_pressed[key] = action == GLFW_PRESS;
     }
 }
 
@@ -74,4 +77,16 @@ void Input_handler::cursor_position_callback(GLFWwindow* window, double x_pos, d
 
     last_x_pos = x_pos;
     last_y_pos = y_pos;
+}
+
+void Input_handler::update(float delta_time)
+{
+    std::cout << "Updated\n";
+    for (auto& [key, pressed] : m_keys_pressed) {
+        if (pressed) {
+            m_keybinds[key]();
+        }
+    }
+
+    m_player.update(delta_time);
 }

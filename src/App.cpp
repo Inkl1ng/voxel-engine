@@ -52,8 +52,11 @@ App::App()
 
     glViewport(0, 0, 800, 600);
     glClearColor(0.2f, 0.3f, 0.3f, 1.0f);
+
+    // debug
     glEnable(GL_DEBUG_OUTPUT_SYNCHRONOUS);
     glDebugMessageCallback(gl_debug_message_callback, NULL);
+    std::cout << std::boolalpha;
 }
 
 App::~App()
@@ -70,6 +73,32 @@ void App::run()
     Player player(glm::vec3(0.0f, 0.0f, -3.0f));
     Input_handler input_handler(m_window, player);
 
+    // keybinds
+    input_handler.add_keybind(
+        GLFW_KEY_W,
+        std::bind(&Player::move, &player, Player::Movement::forward)
+    );
+    input_handler.add_keybind(
+        GLFW_KEY_S,
+        std::bind(&Player::move, &player, Player::Movement::backward)
+    );
+    input_handler.add_keybind(
+        GLFW_KEY_A,
+        std::bind(&Player::move, &player, Player::Movement::left)
+    );
+    input_handler.add_keybind(
+        GLFW_KEY_D,
+        std::bind(&Player::move, &player, Player::Movement::right)
+    );
+    input_handler.add_keybind(
+        GLFW_KEY_SPACE,
+        std::bind(&Player::move, &player, Player::Movement::up)
+    );
+    input_handler.add_keybind(
+        GLFW_KEY_LEFT_SHIFT,
+        std::bind(&Player::move, &player, Player::Movement::down)
+    );
+
     // timing
     // fixed timestep
     constexpr float delta_time = 1.0f / 20.0f;
@@ -84,9 +113,9 @@ void App::run()
         const float frame_time = current_frame - last_frame;
         last_frame = current_frame;
         accumulator += frame_time;
-
+        std::cout << accumulator << '\n';
         while (accumulator >= delta_time) {
-            player.update(delta_time);
+            input_handler.update(delta_time);
             accumulator -= delta_time;
         }
 
