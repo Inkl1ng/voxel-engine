@@ -63,20 +63,32 @@ App::~App()
 
 void App::run()
 {
-
     Shader shader("shaders/triangle.vert", "shaders/triangle.frag");
 
     Chunk chunk;
 
     Player player(glm::vec3(0.0f, 0.0f, -3.0f));
     Input_handler input_handler(m_window, player);
-    input_handler.add_keybind(GLFW_KEY_W, std::bind(&Player::move_forward, &player));
+
+    // timing
+    // fixed timestep
+    constexpr float delta_time = 1.0f / 20.0f;
+    float accumulator = 0.0f;
+    float last_frame = 0.0f;
 
     // main loop
     while (!glfwWindowShouldClose(m_window)) {
         poll_events();
 
-        player.update(0.001f);
+        const float current_frame = glfwGetTime();
+        const float frame_time = current_frame - last_frame;
+        last_frame = current_frame;
+        accumulator += frame_time;
+
+        while (accumulator >= delta_time) {
+            player.update(delta_time);
+            accumulator -= delta_time;
+        }
 
         glClear(GL_COLOR_BUFFER_BIT);
 
