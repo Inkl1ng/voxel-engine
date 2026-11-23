@@ -101,7 +101,7 @@ void App::run()
 
     // timing
     // fixed timestep
-    constexpr float delta_time = 1.0f / 20.0f;
+    constexpr float delta_time = 0.02f;
     float accumulator = 0.0f;
     float last_frame = 0.0f;
 
@@ -113,7 +113,6 @@ void App::run()
         const float frame_time = current_frame - last_frame;
         last_frame = current_frame;
         accumulator += frame_time;
-        std::cout << accumulator << '\n';
         while (accumulator >= delta_time) {
             input_handler.update(delta_time);
             accumulator -= delta_time;
@@ -123,7 +122,6 @@ void App::run()
 
         constexpr float aspect_ratio = static_cast<float>(window_width) / static_cast<float>(window_height);
         glm::mat4 projection = glm::perspective(glm::radians(90.0f), aspect_ratio, 0.1f, 100.0f);
-
         shader.use();
 
         shader.set_mat4("projection", projection);

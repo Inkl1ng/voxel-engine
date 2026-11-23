@@ -20,18 +20,23 @@ void Player::receive_cursor_offset(float x_offset, float y_offset)
 }
 
 void Player::move(Player::Movement movement) {
+    // direction unit vectors
+    // already have an up vector in m_up
+    const glm::vec3 right = glm::normalize(glm::cross(m_front, world_up));
+    const glm::vec3 forward = glm::normalize(glm::cross(world_up, right));
+
     if (movement == Player::Movement::forward)
-        m_vel.z = 1.0f;
+        m_vel += forward;
     else if (movement == Player::Movement::backward)
-        m_vel.z = -1.0f;
+        m_vel -= forward;
     else if (movement == Player::Movement::left)
-        m_vel.x = 1.0f;
+        m_vel -= right;
     else if (movement == Player::Movement::right)
-        m_vel.x = -1.0f;
+        m_vel += right;
     else if (movement == Player::Movement::up)
-        m_vel.y = 1.0f;
+        m_vel += world_up;
     else if (movement == Player::Movement::down)
-        m_vel.y = -1.0f;
+        m_vel -= world_up;
 }
 
 void Player::update(float delta_time)
@@ -43,7 +48,7 @@ void Player::update(float delta_time)
 
 glm::mat4 Player::get_view_matrix() const
 {
-    return glm::lookAt(m_pos, m_pos + m_front, m_up);
+    return glm::lookAt(m_pos, (m_pos + m_front), m_up);
 }
 
 void Player::update_vectors()
@@ -57,4 +62,7 @@ void Player::update_vectors()
     m_front = glm::normalize(new_front);
     m_right = glm::normalize(glm::cross(m_front, world_up));
     m_up = glm::normalize(glm::cross(m_right, m_front));
+
+    std::cout << new_front.x << '\t' << new_front.y << '\t' << new_front.z << '\n';
+    std::cout << m_pos.x << '\t' << m_pos.y << '\t' << m_pos.z << '\n';
 }
