@@ -14,6 +14,9 @@
 #include "Shader.hpp"
 #include "Player.hpp"
 
+#include "graphics/meshing.hpp"
+#include "graphics/render.hpp"
+
 constexpr int window_width = 800;
 constexpr int window_height = 600;
 
@@ -68,8 +71,6 @@ void App::run()
 {
     Shader shader("shaders/triangle.vert", "shaders/triangle.frag");
 
-    Chunk chunk;
-
     Player player(glm::vec3(0.0f, 0.0f, -3.0f));
     Input_handler input_handler(m_window, player);
 
@@ -99,6 +100,10 @@ void App::run()
         std::bind(&Player::move, &player, Player::Movement::down)
     );
 
+    // rendering
+    Renderer renderer;
+    Render_object cube = mesh_cube();
+
     // timing
     // fixed timestep
     constexpr float delta_time = 0.02f;
@@ -127,7 +132,7 @@ void App::run()
         shader.set_mat4("projection", projection);
         shader.set_mat4("view", player.get_view_matrix());
 
-        chunk.draw();
+        renderer.draw(cube);
 
         glfwSwapBuffers(m_window);
         glfwPollEvents();
