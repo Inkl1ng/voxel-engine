@@ -1,7 +1,6 @@
 #include "Player.hpp"
 
 #include <cmath>
-#include <iostream>
 
 #include <glm/gtc/matrix_transform.hpp>
 
@@ -62,7 +61,4 @@ void Player::update_vectors()
     m_front = glm::normalize(new_front);
     m_right = glm::normalize(glm::cross(m_front, world_up));
     m_up = glm::normalize(glm::cross(m_right, m_front));
-
-    std::cout << new_front.x << '\t' << new_front.y << '\t' << new_front.z << '\n';
-    std::cout << m_pos.x << '\t' << m_pos.y << '\t' << m_pos.z << '\n';
 }
