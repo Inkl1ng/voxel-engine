@@ -1,6 +1,5 @@
-#include "render.hpp"
+#include "meshing.hpp"
 
-#include <algorithm>
 #include <array>
 #include <vector>
 
@@ -59,43 +58,44 @@ constexpr std::array<float, 18> neg_z_face = {
     1.0f, 1.0f, 0.0f, // TL
 };
 
-auto mesh_cube() -> Render_object
+auto mesh_cube() -> Mesh
 {
-    Render_object render_object {};
-    glGenVertexArrays(1, &render_object.VAO);
-    glBindVertexArray(render_object.VAO);
+    Mesh mesh {};
+    glGenVertexArrays(1, &mesh.vao);
+    glBindVertexArray(mesh.vao);
 
     std::vector<float> vertices;
     for (auto x : pos_x_face) {
         vertices.push_back(x);
-        ++render_object.vertex_count;
+        ++mesh.vertex_count;
     }
     for (auto x : pos_y_face) {
         vertices.push_back(x);
-        ++render_object.vertex_count;
+        ++mesh.vertex_count;
     }
     for (auto x : pos_z_face) {
         vertices.push_back(x);
-        ++render_object.vertex_count;
+        ++mesh.vertex_count;
     }
     for (auto x : neg_x_face) {
         vertices.push_back(x);
-        ++render_object.vertex_count;
+        ++mesh.vertex_count;
     }
     for (auto x : neg_y_face) {
         vertices.push_back(x);
-        ++render_object.vertex_count;
+        ++mesh.vertex_count;
     }
     for (auto x : neg_z_face) {
         vertices.push_back(x);
-        ++render_object.vertex_count;
+        ++mesh.vertex_count;
     }
 
-    glGenBuffers(1, &render_object.VBO);
-    glBindBuffer(GL_ARRAY_BUFFER, render_object.VBO);
+    GLuint vbo;
+    glGenBuffers(1, &vbo);
+    glBindBuffer(GL_ARRAY_BUFFER, vbo);
     glBufferData(GL_ARRAY_BUFFER, sizeof(float) * vertices.size(), vertices.data(), GL_STATIC_DRAW);
     glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), (void*)0);
     glEnableVertexAttribArray(0);
 
-    return render_object;
+    return mesh;
 }

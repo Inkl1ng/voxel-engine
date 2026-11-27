@@ -2,10 +2,10 @@
 
 #include <glad/glad.h>
 
+#include "meshing.hpp"
+
 struct Render_object {
-    GLuint VAO;
-    GLuint VBO;
-    GLuint vertex_count;
+    Mesh mesh;
 };
 
 class Renderer {

@@ -2,6 +2,9 @@
 
 #include <glad/glad.h>
 
-#include "render.hpp"
+struct Mesh {
+    GLuint vao;
+    GLuint vertex_count;
+};
 
-auto mesh_cube() -> Render_object;
+auto mesh_cube() -> Mesh;

@@ -102,7 +102,9 @@ void App::run()
 
     // rendering
     Renderer renderer;
-    Render_object cube = mesh_cube();
+
+    Chunk chunk {};
+    chunk.get_render_object().mesh = mesh_cube();
 
     // timing
     // fixed timestep
@@ -132,7 +134,7 @@ void App::run()
         shader.set_mat4("projection", projection);
         shader.set_mat4("view", player.get_view_matrix());
 
-        renderer.draw(cube);
+        renderer.draw(chunk.get_render_object());
 
         glfwSwapBuffers(m_window);
         glfwPollEvents();
