@@ -1,12 +1,8 @@
 #include "Input_handler.hpp"
 
-#include <cassert>
-#include <bitset>
-#include <iostream>
 #include <functional>
 
 #include <GLFW/glfw3.h>
-
 
 static Input_handler* get_input_handler_pointer(GLFWwindow* window)
 {
@@ -43,9 +39,10 @@ void Input_handler::add_keybind(int key, std::function<void()> cmd)
     m_keybinds[key] = cmd;
 }
 
-void Input_handler::remove_keybind()
+void Input_handler::remove_keybind(int key)
 {
-    // TODO: implement
+    m_keys_pressed.erase(key);
+    m_keybinds.erase(key);
 }
 
 void Input_handler::key_callback(GLFWwindow* window, int key, int scancode, int action, int mods)
@@ -81,7 +78,6 @@ void Input_handler::cursor_position_callback(GLFWwindow* window, double x_pos, d
 
 void Input_handler::update(float delta_time)
 {
-    std::cout << "Updated\n";
     for (auto& [key, pressed] : m_keys_pressed) {
         if (pressed) {
             m_keybinds[key]();
