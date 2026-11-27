@@ -1,7 +1,6 @@
 #include "Shader.hpp"
 
 #include <cassert>
-#include <cstddef>
 #include <iostream>
 #include <fstream>
 #include <sstream>
@@ -60,6 +59,29 @@ Shader::Shader(const std::string& vert_path, const std::string& frag_path)
     glDeleteShader(frag_shader);
 }
 
+Shader::Shader(Shader &&other)
+    : m_program {other.m_program}
+{
+    other.m_program = 0;
+}
+
+auto Shader::operator=(Shader &&other) -> Shader &
+{
+    if(this != &other)
+    {
+        release();
+        m_program = other.m_program;
+        other.m_program = 0;
+    }
+
+    return *this;
+}
+
+Shader::~Shader()
+{
+    release();
+}
+
 void Shader::use() const
 {
     glUseProgram(m_program);
@@ -74,3 +96,7 @@ void Shader::set_mat4(const std::string& name, glm::mat4 value) const
             );
 }
 
+void Shader::release()
+{
+    glDeleteProgram(m_program);
+}
