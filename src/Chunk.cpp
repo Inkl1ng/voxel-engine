@@ -1,18 +1,27 @@
 #include "Chunk.hpp"
-#include "App.hpp"
 
-#include <vector>
-
-Chunk::Chunk()
+Chunk::Chunk(int x_pos, int y_pos, int z_pos)
+    : m_pos {x_pos, y_pos, z_pos}
 {
 }
 
-auto Chunk::get_render_object() -> Render_object&
+Chunk::Chunk(Chunk_pos pos)
+    : m_pos {pos}
 {
-    return m_render_object;
+
 }
 
-auto Chunk::get_render_object() const -> const Render_object&
+void Chunk::set_block(int x, int y, int z, Block block)
 {
-    return m_render_object;
+    m_blocks[x][y][z] = block;
+}
+
+auto Chunk::get_block(int x, int y, int z) const -> Block
+{
+    return m_blocks[x][y][z];
+}
+
+auto Chunk::get_pos() const -> Chunk_pos
+{
+    return m_pos;
 }

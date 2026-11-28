@@ -3,6 +3,8 @@
 #include <array>
 #include <vector>
 
+#include "Chunk.hpp"
+
 constexpr std::array<float, 18> pos_x_face = {
     1.0f, 0.0f, 1.0f, // BL
     1.0f, 0.0f, 0.0f, // BR
@@ -98,4 +100,9 @@ auto mesh_cube() -> Mesh
     glEnableVertexAttribArray(0);
 
     return mesh;
+}
+
+auto mesh_chunk() -> Mesh
+{
+    return Mesh {};
 }

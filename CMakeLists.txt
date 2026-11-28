@@ -17,7 +17,6 @@ add_executable(voxel-engine
     "src/main.cpp"
     "src/App.cpp"
     "src/Chunk.cpp"
-    "src/Block.cpp"
     "src/Shader.cpp"
     "src/Player.cpp"
     "src/debug.cpp"
@@ -26,4 +25,4 @@ add_executable(voxel-engine
     "src/graphics/render.cpp"
 )
 target_link_libraries(voxel-engine PRIVATE glad::glad glfw glm::glm)
-target_include_directories(voxel-engine PRIVATE ${Stb_INCLUDE_DIR})
+target_include_directories(voxel-engine PRIVATE ${Stb_INCLUDE_DIR} "${CMAKE_CURRENT_SOURCE_DIR}/src")

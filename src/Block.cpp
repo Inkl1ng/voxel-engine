@@ -3,9 +3,7 @@
 bool block_transparent(Block b)
 {
     switch (b) {
-    case Block::air:
+    case Block::block_1:
         return false;
-    case Block::dirt:
-        return true;
     }
 }

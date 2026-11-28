@@ -1,9 +1,7 @@
 #pragma once
 
 enum class Block {
-    air,
-    dirt
+    block_1 // placeholder until more blocks are implemented
 };
 
 bool block_transparent(Block);
-

@@ -2,6 +2,7 @@
 
 #include <iostream>
 #include <functional>
+#include <map>
 
 #include <glad/glad.h>
 #include <GLFW/glfw3.h>
@@ -103,8 +104,9 @@ void App::run()
     // rendering
     Renderer renderer;
 
-    Chunk chunk {};
-    chunk.get_render_object().mesh = mesh_cube();
+    std::unordered_map<Chunk_pos, Render_object> chunks;
+    Chunk chunk {0, 0, 0};
+    chunks[chunk.get_pos()].mesh = mesh_cube();
 
     // timing
     // fixed timestep
@@ -134,7 +136,7 @@ void App::run()
         shader.set_mat4("projection", projection);
         shader.set_mat4("view", player.get_view_matrix());
 
-        renderer.draw(chunk.get_render_object());
+        renderer.draw(chunks[chunk.get_pos()]);
 
         glfwSwapBuffers(m_window);
         glfwPollEvents();
