@@ -46,7 +46,6 @@ App::App()
     glfwMakeContextCurrent(m_window);
     glfwSetInputMode(m_window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
 
-
     if (!gladLoadGLLoader((GLADloadproc)glfwGetProcAddress))
     {
         std::cerr << "Failed to initialize GLAD\n";
@@ -105,8 +104,9 @@ void App::run()
     Renderer renderer;
 
     std::unordered_map<Chunk_pos, Render_object> chunks;
+    GLuint cube_ebo{ create_shared_cube_ebo() };
     Chunk chunk {0, 0, 0};
-    chunks[chunk.get_pos()].mesh = mesh_cube();
+    chunks[chunk.get_pos()].mesh = mesh_cube(cube_ebo);
 
     // timing
     // fixed timestep

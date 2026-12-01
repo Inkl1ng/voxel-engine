@@ -6,8 +6,10 @@
 
 struct Mesh {
     GLuint vao;
-    GLuint vertex_count;
+    // meshes use EBOs
+    GLuint index_count;
 };
 
-auto mesh_cube() -> Mesh;
+auto create_shared_cube_ebo() -> GLuint;
+auto mesh_cube(GLuint ebo) -> Mesh;
 auto mesh_chunk(const Chunk& chunk) -> Mesh;

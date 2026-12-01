@@ -2,107 +2,138 @@
 
 #include <array>
 #include <vector>
+#include <algorithm>
+
+#include <glad/glad.h>
 
 #include "Chunk.hpp"
 
-constexpr std::array<float, 18> pos_x_face = {
-    1.0f, 0.0f, 1.0f, // BL
-    1.0f, 0.0f, 0.0f, // BR
-    1.0f, 1.0f, 0.0f, // TR
+namespace {
+    enum class Face_direction {
+        pos_x,
+        pos_y,
+        pos_z,
+        neg_x,
+        neg_y,
+        neg_z
+    };
 
-    1.0f, 0.0f, 1.0f, // BL
-    1.0f, 1.0f, 0.0f, // TR
-    1.0f, 1.0f, 1.0f, // TL
-};
-constexpr std::array<float, 18> neg_x_face = {
-    0.0f, 0.0f, 0.0f, // BL
-    0.0f, 0.0f, 1.0f, // BR
-    0.0f, 1.0f, 1.0f, // TR
+    constexpr std::array<Face_direction, 6> face_directions = {
+        Face_direction::pos_x,
+        Face_direction::pos_y,
+        Face_direction::pos_z,
+        Face_direction::neg_x,
+        Face_direction::neg_y,
+        Face_direction::neg_z
+    };
 
-    0.0f, 0.0f, 0.0f, // BL
-    0.0f, 1.0f, 1.0f, // TR
-    0.0f, 1.0f, 0.0f, // TL
-};
-constexpr std::array<float, 18> pos_y_face = {
-    0.0f, 1.0f, 0.0f, // BL
-    0.0f, 1.0f, 1.0f, // BR
-    1.0f, 1.0f, 1.0f, // TR
+    struct Cube_vertex {
+        float x;
+        float y;
+        float z;
+    };
 
-    0.0f, 1.0f, 0.0f, // BL
-    1.0f, 1.0f, 1.0f, // TR
-    1.0f, 1.0f, 0.0f, // TL
-};
-constexpr std::array<float, 18> neg_y_face = {
-    0.0f, 0.0f, 1.0f, // BL
-    0.0f, 0.0f, 0.0f, // BR
-    1.0f, 0.0f, 0.0f, // TR
+    constexpr int vertices_per_face{ 4 };
+    constexpr int indices_per_face{ 6 };
+    constexpr int faces_per_cube{ 6 };
+    constexpr std::array<std::array<Cube_vertex, vertices_per_face>, faces_per_cube> cube_faces{ {
+            //               positions
+            { // pos x face
+                Cube_vertex{ 1.0f, 0.0f, 1.0f }, // bottom left  index 0
+                Cube_vertex{ 1.0f, 0.0f, 0.0f }, // bottom right index 1
+                Cube_vertex{ 1.0f, 1.0f, 0.0f }, // top right    index 2
+                Cube_vertex{ 1.0f, 1.0f, 1.0f }, // top left     index 3
+            },
+            { // pos y face
+                Cube_vertex{ 0.0f, 1.0f, 0.0f }, // bottom left  index 0
+                Cube_vertex{ 0.0f, 1.0f, 1.0f }, // bottom right index 1
+                Cube_vertex{ 1.0f, 1.0f, 1.0f }, // top right    index 2
+                Cube_vertex{ 1.0f, 1.0f, 0.0f }, // top left     index 3
+            },
+            { // pos z face
+                Cube_vertex{ 0.0f, 0.0f, 1.0f }, // bottom left  index 0
+                Cube_vertex{ 1.0f, 0.0f, 1.0f }, // bottom right index 1
+                Cube_vertex{ 1.0f, 1.0f, 1.0f }, // top right    index 2
+                Cube_vertex{ 0.0f, 1.0f, 1.0f }, // top left     index 3
+            },
+            { // neg x face
+                Cube_vertex{ 0.0f, 0.0f, 0.0f }, // bottom left  index 0
+                Cube_vertex{ 0.0f, 0.0f, 1.0f }, // bottom right index 1
+                Cube_vertex{ 0.0f, 1.0f, 1.0f }, // top right    index 2
+                Cube_vertex{ 0.0f, 1.0f, 0.0f }, // top left     index 3
+            },
+            { // neg y face
+                Cube_vertex{ 0.0f, 0.0f, 1.0f }, // bottom left  index 0
+                Cube_vertex{ 0.0f, 0.0f, 0.0f }, // bottom right index 1
+                Cube_vertex{ 1.0f, 0.0f, 0.0f }, // top right    index 2
+                Cube_vertex{ 1.0f, 0.0f, 1.0f }, // top left     index 3
+            },
+            { // neg z face
+                Cube_vertex{ 1.0f, 0.0f, 0.0f }, // bottom left  index 0
+                Cube_vertex{ 0.0f, 0.0f, 0.0f }, // bottom right index 1
+                Cube_vertex{ 0.0f, 1.0f, 0.0f }, // top right    index 2
+                Cube_vertex{ 1.0f, 1.0f, 0.0f }, // top left     index 3
+            }
+        } };
 
-    0.0f, 0.0f, 1.0f, // BL
-    1.0f, 0.0f, 0.0f, // TR
-    1.0f, 0.0f, 1.0f, // TL
-};
-constexpr std::array<float, 18> pos_z_face = {
-    0.0f, 0.0f, 1.0f, // BL
-    1.0f, 0.0f, 1.0f, // BR
-    1.0f, 1.0f, 1.0f, // TR
+    void add_face_vertices(std::vector<Cube_vertex>& vertices, Face_direction direction)
+    {
+        const auto direction_index{ static_cast<int>(direction) };
+        const auto add_vertex = [&vertices](const Cube_vertex& c) { vertices.push_back(c); };
+        std::ranges::for_each(cube_faces[direction_index], add_vertex);
+    }
+}
 
-    0.0f, 0.0f, 1.0f, // BL
-    1.0f, 1.0f, 1.0f, // TR
-    0.0f, 1.0f, 1.0f, // TL
-};
-constexpr std::array<float, 18> neg_z_face = {
-    1.0f, 0.0f, 0.0f, // BL
-    0.0f, 0.0f, 0.0f, // BR
-    0.0f, 1.0f, 0.0f, // TR
+auto create_shared_cube_ebo() -> GLuint
+{
+    constexpr int indices_per_cube{ 6 };
+    constexpr int max_individual_cubes_per_chunk{ blocks_per_chunk / 2 };
+    constexpr int max_possible_indices{ indices_per_cube * max_individual_cubes_per_chunk };
+    std::vector<GLuint> indices(max_possible_indices);
+    std::array<GLuint, 6> pattern{ 0, 1, 2, 0, 2, 3 };
+    for (int i{ 0 }; i < max_possible_indices; ++i) {
+        indices[i] = pattern[i % 6] + (4 * (i / 6));
+    }
 
-    1.0f, 0.0f, 0.0f, // BL
-    0.0f, 1.0f, 0.0f, // TR
-    1.0f, 1.0f, 0.0f, // TL
-};
+    GLuint ebo;
+    glGenBuffers(1, &ebo);
+    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ebo);
+    glBufferData(GL_ELEMENT_ARRAY_BUFFER,
+                 sizeof(GLuint) * indices.size(),
+                 indices.data(),
+                 GL_STATIC_DRAW);
+    return ebo;
+}
 
-auto mesh_cube() -> Mesh
+auto mesh_cube(GLuint ebo) -> Mesh
 {
     Mesh mesh {};
+    std::vector<Cube_vertex> vertices;
+    for (auto direction : face_directions) {
+        add_face_vertices(vertices, direction);
+        mesh.index_count += indices_per_face;
+    }
+
     glGenVertexArrays(1, &mesh.vao);
     glBindVertexArray(mesh.vao);
-
-    std::vector<float> vertices;
-    for (auto x : pos_x_face) {
-        vertices.push_back(x);
-        ++mesh.vertex_count;
-    }
-    for (auto x : pos_y_face) {
-        vertices.push_back(x);
-        ++mesh.vertex_count;
-    }
-    for (auto x : pos_z_face) {
-        vertices.push_back(x);
-        ++mesh.vertex_count;
-    }
-    for (auto x : neg_x_face) {
-        vertices.push_back(x);
-        ++mesh.vertex_count;
-    }
-    for (auto x : neg_y_face) {
-        vertices.push_back(x);
-        ++mesh.vertex_count;
-    }
-    for (auto x : neg_z_face) {
-        vertices.push_back(x);
-        ++mesh.vertex_count;
-    }
 
     GLuint vbo;
     glGenBuffers(1, &vbo);
     glBindBuffer(GL_ARRAY_BUFFER, vbo);
-    glBufferData(GL_ARRAY_BUFFER, sizeof(float) * vertices.size(), vertices.data(), GL_STATIC_DRAW);
+    glBufferData(GL_ARRAY_BUFFER,
+                 sizeof(Cube_vertex) * vertices.size(),
+                 vertices.data(),
+                 GL_STATIC_DRAW);
     glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), (void*)0);
     glEnableVertexAttribArray(0);
+    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ebo);
 
     return mesh;
 }
 
-auto mesh_chunk() -> Mesh
+auto mesh_chunk(const Chunk& chunk) -> Mesh
 {
-    return Mesh {};
+    Mesh mesh {};
+
+    return mesh;
 }

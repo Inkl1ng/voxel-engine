@@ -5,5 +5,5 @@
 void Renderer::draw(const Render_object& render_object)
 {
     glBindVertexArray(render_object.mesh.vao);
-    glDrawArrays(GL_TRIANGLES, 0, render_object.mesh.vertex_count);
+    glDrawElements(GL_TRIANGLES, render_object.mesh.index_count, GL_UNSIGNED_INT, 0);
 }
