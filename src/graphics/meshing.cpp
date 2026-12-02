@@ -1,6 +1,7 @@
 #include "meshing.hpp"
 
 #include <array>
+#include <bitset>
 #include <vector>
 #include <algorithm>
 
@@ -28,9 +29,7 @@ namespace {
     };
 
     struct Cube_vertex {
-        float x;
-        float y;
-        float z;
+        glm::vec3 pos;
     };
 
     constexpr int vertices_per_face{ 4 };
@@ -39,47 +38,54 @@ namespace {
     constexpr std::array<std::array<Cube_vertex, vertices_per_face>, faces_per_cube> cube_faces{ {
             //               positions
             { // pos x face
-                Cube_vertex{ 1.0f, 0.0f, 1.0f }, // bottom left  index 0
-                Cube_vertex{ 1.0f, 0.0f, 0.0f }, // bottom right index 1
-                Cube_vertex{ 1.0f, 1.0f, 0.0f }, // top right    index 2
-                Cube_vertex{ 1.0f, 1.0f, 1.0f }, // top left     index 3
+                Cube_vertex{ glm::vec3{ 1.0f, 0.0f, 1.0f } }, // bottom left  index 0
+                Cube_vertex{ glm::vec3{ 1.0f, 0.0f, 0.0f } }, // bottom right index 1
+                Cube_vertex{ glm::vec3{ 1.0f, 1.0f, 0.0f } }, // top right    index 2
+                Cube_vertex{ glm::vec3{ 1.0f, 1.0f, 1.0f } }, // top left     index 3
             },
             { // pos y face
-                Cube_vertex{ 0.0f, 1.0f, 0.0f }, // bottom left  index 0
-                Cube_vertex{ 0.0f, 1.0f, 1.0f }, // bottom right index 1
-                Cube_vertex{ 1.0f, 1.0f, 1.0f }, // top right    index 2
-                Cube_vertex{ 1.0f, 1.0f, 0.0f }, // top left     index 3
+                Cube_vertex{ glm::vec3{ 0.0f, 1.0f, 0.0f } }, // bottom left  index 0
+                Cube_vertex{ glm::vec3{ 0.0f, 1.0f, 1.0f } }, // bottom right index 1
+                Cube_vertex{ glm::vec3{ 1.0f, 1.0f, 1.0f } }, // top right    index 2
+                Cube_vertex{ glm::vec3{ 1.0f, 1.0f, 0.0f } }, // top left     index 3
             },
             { // pos z face
-                Cube_vertex{ 0.0f, 0.0f, 1.0f }, // bottom left  index 0
-                Cube_vertex{ 1.0f, 0.0f, 1.0f }, // bottom right index 1
-                Cube_vertex{ 1.0f, 1.0f, 1.0f }, // top right    index 2
-                Cube_vertex{ 0.0f, 1.0f, 1.0f }, // top left     index 3
+                Cube_vertex{ glm::vec3{ 0.0f, 0.0f, 1.0f } }, // bottom left  index 0
+                Cube_vertex{ glm::vec3{ 1.0f, 0.0f, 1.0f } }, // bottom right index 1
+                Cube_vertex{ glm::vec3{ 1.0f, 1.0f, 1.0f } }, // top right    index 2
+                Cube_vertex{ glm::vec3{ 0.0f, 1.0f, 1.0f } }, // top left     index 3
             },
             { // neg x face
-                Cube_vertex{ 0.0f, 0.0f, 0.0f }, // bottom left  index 0
-                Cube_vertex{ 0.0f, 0.0f, 1.0f }, // bottom right index 1
-                Cube_vertex{ 0.0f, 1.0f, 1.0f }, // top right    index 2
-                Cube_vertex{ 0.0f, 1.0f, 0.0f }, // top left     index 3
+                Cube_vertex{ glm::vec3{ 0.0f, 0.0f, 0.0f } }, // bottom left  index 0
+                Cube_vertex{ glm::vec3{ 0.0f, 0.0f, 1.0f } }, // bottom right index 1
+                Cube_vertex{ glm::vec3{ 0.0f, 1.0f, 1.0f } }, // top right    index 2
+                Cube_vertex{ glm::vec3{ 0.0f, 1.0f, 0.0f } }, // top left     index 3
             },
             { // neg y face
-                Cube_vertex{ 0.0f, 0.0f, 1.0f }, // bottom left  index 0
-                Cube_vertex{ 0.0f, 0.0f, 0.0f }, // bottom right index 1
-                Cube_vertex{ 1.0f, 0.0f, 0.0f }, // top right    index 2
-                Cube_vertex{ 1.0f, 0.0f, 1.0f }, // top left     index 3
+                Cube_vertex{ glm::vec3{ 0.0f, 0.0f, 1.0f } }, // bottom left  index 0
+                Cube_vertex{ glm::vec3{ 0.0f, 0.0f, 0.0f } }, // bottom right index 1
+                Cube_vertex{ glm::vec3{ 1.0f, 0.0f, 0.0f } }, // top right    index 2
+                Cube_vertex{ glm::vec3{ 1.0f, 0.0f, 1.0f } }, // top left     index 3
             },
             { // neg z face
-                Cube_vertex{ 1.0f, 0.0f, 0.0f }, // bottom left  index 0
-                Cube_vertex{ 0.0f, 0.0f, 0.0f }, // bottom right index 1
-                Cube_vertex{ 0.0f, 1.0f, 0.0f }, // top right    index 2
-                Cube_vertex{ 1.0f, 1.0f, 0.0f }, // top left     index 3
+                Cube_vertex{ glm::vec3{ 1.0f, 0.0f, 0.0f } }, // bottom left  index 0
+                Cube_vertex{ glm::vec3{ 0.0f, 0.0f, 0.0f } }, // bottom right index 1
+                Cube_vertex{ glm::vec3{ 0.0f, 1.0f, 0.0f } }, // top right    index 2
+                Cube_vertex{ glm::vec3{ 1.0f, 1.0f, 0.0f } }, // top left     index 3
             }
         } };
 
-    void add_face_vertices(std::vector<Cube_vertex>& vertices, Face_direction direction)
+    void add_face_vertices(std::vector<Cube_vertex>& vertices,
+                           Face_direction direction,
+                           glm::ivec3 position,
+                           glm::ivec3 size)
     {
         const auto direction_index{ static_cast<int>(direction) };
-        const auto add_vertex = [&vertices](const Cube_vertex& c) { vertices.push_back(c); };
+        const auto add_vertex = [&vertices, position, size](const Cube_vertex& c) {
+            vertices.push_back(c);
+            vertices.back().pos *= size;
+            vertices.back().pos += position;
+        };
         std::ranges::for_each(cube_faces[direction_index], add_vertex);
     }
 }
@@ -110,7 +116,7 @@ auto mesh_cube(GLuint ebo) -> Mesh
     Mesh mesh {};
     std::vector<Cube_vertex> vertices;
     for (auto direction : face_directions) {
-        add_face_vertices(vertices, direction);
+        add_face_vertices(vertices, direction, glm::ivec3{ 0, 0, 0 }, glm::ivec3{ 1, 1, 1 });
         mesh.index_count += indices_per_face;
     }
 
@@ -133,7 +139,7 @@ auto mesh_cube(GLuint ebo) -> Mesh
 
 auto mesh_chunk(const Chunk& chunk) -> Mesh
 {
-    Mesh mesh {};
+    Mesh mesh { };
 
     return mesh;
 }
