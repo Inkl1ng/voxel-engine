@@ -16,6 +16,7 @@ find_package(Stb REQUIRED)
 add_executable(voxel-engine
     "src/main.cpp"
     "src/App.cpp"
+    "src/Block.cpp"
     "src/Chunk.cpp"
     "src/Shader.cpp"
     "src/Player.cpp"

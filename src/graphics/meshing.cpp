@@ -2,11 +2,15 @@
 
 #include <array>
 #include <bitset>
+#include <cassert>
 #include <vector>
 #include <algorithm>
+#include <iostream>
 
 #include <glad/glad.h>
+#include <glm/glm.hpp>
 
+#include "Block.hpp"
 #include "Chunk.hpp"
 
 namespace {
@@ -36,57 +40,142 @@ namespace {
     constexpr int indices_per_face{ 6 };
     constexpr int faces_per_cube{ 6 };
     constexpr std::array<std::array<Cube_vertex, vertices_per_face>, faces_per_cube> cube_faces{ {
-            //               positions
-            { // pos x face
-                Cube_vertex{ glm::vec3{ 1.0f, 0.0f, 1.0f } }, // bottom left  index 0
-                Cube_vertex{ glm::vec3{ 1.0f, 0.0f, 0.0f } }, // bottom right index 1
-                Cube_vertex{ glm::vec3{ 1.0f, 1.0f, 0.0f } }, // top right    index 2
-                Cube_vertex{ glm::vec3{ 1.0f, 1.0f, 1.0f } }, // top left     index 3
-            },
-            { // pos y face
-                Cube_vertex{ glm::vec3{ 0.0f, 1.0f, 0.0f } }, // bottom left  index 0
-                Cube_vertex{ glm::vec3{ 0.0f, 1.0f, 1.0f } }, // bottom right index 1
-                Cube_vertex{ glm::vec3{ 1.0f, 1.0f, 1.0f } }, // top right    index 2
-                Cube_vertex{ glm::vec3{ 1.0f, 1.0f, 0.0f } }, // top left     index 3
-            },
-            { // pos z face
-                Cube_vertex{ glm::vec3{ 0.0f, 0.0f, 1.0f } }, // bottom left  index 0
-                Cube_vertex{ glm::vec3{ 1.0f, 0.0f, 1.0f } }, // bottom right index 1
-                Cube_vertex{ glm::vec3{ 1.0f, 1.0f, 1.0f } }, // top right    index 2
-                Cube_vertex{ glm::vec3{ 0.0f, 1.0f, 1.0f } }, // top left     index 3
-            },
-            { // neg x face
-                Cube_vertex{ glm::vec3{ 0.0f, 0.0f, 0.0f } }, // bottom left  index 0
-                Cube_vertex{ glm::vec3{ 0.0f, 0.0f, 1.0f } }, // bottom right index 1
-                Cube_vertex{ glm::vec3{ 0.0f, 1.0f, 1.0f } }, // top right    index 2
-                Cube_vertex{ glm::vec3{ 0.0f, 1.0f, 0.0f } }, // top left     index 3
-            },
-            { // neg y face
-                Cube_vertex{ glm::vec3{ 0.0f, 0.0f, 1.0f } }, // bottom left  index 0
-                Cube_vertex{ glm::vec3{ 0.0f, 0.0f, 0.0f } }, // bottom right index 1
-                Cube_vertex{ glm::vec3{ 1.0f, 0.0f, 0.0f } }, // top right    index 2
-                Cube_vertex{ glm::vec3{ 1.0f, 0.0f, 1.0f } }, // top left     index 3
-            },
-            { // neg z face
-                Cube_vertex{ glm::vec3{ 1.0f, 0.0f, 0.0f } }, // bottom left  index 0
-                Cube_vertex{ glm::vec3{ 0.0f, 0.0f, 0.0f } }, // bottom right index 1
-                Cube_vertex{ glm::vec3{ 0.0f, 1.0f, 0.0f } }, // top right    index 2
-                Cube_vertex{ glm::vec3{ 1.0f, 1.0f, 0.0f } }, // top left     index 3
-            }
-        } };
+        //               positions
+        { // pos x face
+            Cube_vertex{ glm::vec3{ 1.0f, 0.0f, 1.0f } }, // bottom left  index 0
+            Cube_vertex{ glm::vec3{ 1.0f, 0.0f, 0.0f } }, // bottom right index 1
+            Cube_vertex{ glm::vec3{ 1.0f, 1.0f, 0.0f } }, // top right    index 2
+            Cube_vertex{ glm::vec3{ 1.0f, 1.0f, 1.0f } }, // top left     index 3
+        },
+        { // pos y face
+            Cube_vertex{ glm::vec3{ 0.0f, 1.0f, 0.0f } }, // bottom left  index 0
+            Cube_vertex{ glm::vec3{ 0.0f, 1.0f, 1.0f } }, // bottom right index 1
+            Cube_vertex{ glm::vec3{ 1.0f, 1.0f, 1.0f } }, // top right    index 2
+            Cube_vertex{ glm::vec3{ 1.0f, 1.0f, 0.0f } }, // top left     index 3
+        },
+        { // pos z face
+            Cube_vertex{ glm::vec3{ 0.0f, 0.0f, 1.0f } }, // bottom left  index 0
+            Cube_vertex{ glm::vec3{ 1.0f, 0.0f, 1.0f } }, // bottom right index 1
+            Cube_vertex{ glm::vec3{ 1.0f, 1.0f, 1.0f } }, // top right    index 2
+            Cube_vertex{ glm::vec3{ 0.0f, 1.0f, 1.0f } }, // top left     index 3
+        },
+        { // neg x face
+            Cube_vertex{ glm::vec3{ 0.0f, 0.0f, 0.0f } }, // bottom left  index 0
+            Cube_vertex{ glm::vec3{ 0.0f, 0.0f, 1.0f } }, // bottom right index 1
+            Cube_vertex{ glm::vec3{ 0.0f, 1.0f, 1.0f } }, // top right    index 2
+            Cube_vertex{ glm::vec3{ 0.0f, 1.0f, 0.0f } }, // top left     index 3
+        },
+        { // neg y face
+            Cube_vertex{ glm::vec3{ 0.0f, 0.0f, 1.0f } }, // bottom left  index 0
+            Cube_vertex{ glm::vec3{ 0.0f, 0.0f, 0.0f } }, // bottom right index 1
+            Cube_vertex{ glm::vec3{ 1.0f, 0.0f, 0.0f } }, // top right    index 2
+            Cube_vertex{ glm::vec3{ 1.0f, 0.0f, 1.0f } }, // top left     index 3
+        },
+        { // neg z face
+            Cube_vertex{ glm::vec3{ 1.0f, 0.0f, 0.0f } }, // bottom left  index 0
+            Cube_vertex{ glm::vec3{ 0.0f, 0.0f, 0.0f } }, // bottom right index 1
+            Cube_vertex{ glm::vec3{ 0.0f, 1.0f, 0.0f } }, // top right    index 2
+            Cube_vertex{ glm::vec3{ 1.0f, 1.0f, 0.0f } }, // top left     index 3
+        }
+    } };
 
     void add_face_vertices(std::vector<Cube_vertex>& vertices,
-                           Face_direction direction,
                            glm::ivec3 position,
                            glm::ivec3 size)
     {
-        const auto direction_index{ static_cast<int>(direction) };
-        const auto add_vertex = [&vertices, position, size](const Cube_vertex& c) {
-            vertices.push_back(c);
-            vertices.back().pos *= size;
-            vertices.back().pos += position;
-        };
-        std::ranges::for_each(cube_faces[direction_index], add_vertex);
+        for (auto direction : face_directions) {
+            const auto direction_index{ static_cast<int>(direction) };
+            const auto add_vertex = [&vertices, position, size](const Cube_vertex& c) {
+                vertices.push_back(c);
+                vertices.back().pos *= size;
+                vertices.back().pos += position;
+            };
+            std::ranges::for_each(cube_faces[direction_index], add_vertex);
+        }
+    }
+
+    auto pos_to_index(glm::ivec3 pos) -> int
+    {
+        return (pos.x * chunk_size * chunk_size) + (pos.y * chunk_size) + pos.z;
+    }
+
+    auto pos_to_index(int x, int y, int z) -> int
+    {
+        return (x * chunk_size * chunk_size) + (y * chunk_size) + z;
+    }
+
+    auto can_expand(Face_direction dir,
+                    const std::bitset<blocks_per_chunk>& visited,
+                    glm::ivec3 pos,
+                    glm::ivec3 size) -> bool
+    {
+        // note that each expansion direction has its ownn behavior
+        // expansion is done in the order: x, z, y
+        assert(dir == Face_direction::pos_x
+               || dir == Face_direction::pos_y
+               || dir == Face_direction::pos_z);
+
+        if (dir == Face_direction::pos_x) {
+            const int new_x{ pos.x + size.x + 1 };
+            if (new_x >= chunk_size) {
+                return false;
+            }
+            return !visited[pos_to_index(new_x, pos.y, pos.z)];
+        }
+        else if (dir == Face_direction::pos_z) {
+            const int new_z{ pos.z + size.z + 1 };
+            if (new_z >= chunk_size) {
+                return false;
+            }
+
+            for (int x{ pos.x }; x < pos.x + size.x; ++x) {
+                if (visited[pos_to_index(x, pos.y, new_z)]) {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+        else { // dir == Face_direction::pos_y)
+            const int new_y{ pos.y + size.y + 1 };
+            if (new_y >= chunk_size) {
+                return false;
+            }
+
+            for (int x{ pos.x }; x < pos.x + size.x; ++x) {
+                for (int z{ pos.z }; z < pos.z + size.z; ++z) {
+                    if (visited[pos_to_index(x, new_y, z)]) {
+                        return false;
+                    }
+                }
+            }
+            return true;
+        }
+    }
+
+    void mark_expansion(Face_direction dir,
+                        std::bitset<blocks_per_chunk>& visited,
+                        glm::ivec3 pos,
+                        glm::ivec3 size) {
+        assert(dir == Face_direction::pos_x
+               || dir == Face_direction::pos_y
+               || dir == Face_direction::pos_z);
+
+        if (dir == Face_direction::pos_x) {
+            visited[pos_to_index(pos + size)] = true;
+        }
+        else if (dir == Face_direction::pos_z) {
+            for (int x{ pos.x }; x < pos.x + size.x; ++x) {
+                visited[pos_to_index(x, pos.y, pos.z + size.z)] = true;
+            }
+        }
+        else { // dir == Face_direction::pos_y
+            for (int x{ pos.x }; x < pos.x + size.x; ++x) {
+                for (int z{ pos.z }; z < pos.z + size.z; ++z) {
+                    visited[pos_to_index(x, pos.y + size.y, z)] = true;
+                }
+            }
+        }
     }
 }
 
@@ -115,10 +204,8 @@ auto mesh_cube(GLuint ebo) -> Mesh
 {
     Mesh mesh {};
     std::vector<Cube_vertex> vertices;
-    for (auto direction : face_directions) {
-        add_face_vertices(vertices, direction, glm::ivec3{ 0, 0, 0 }, glm::ivec3{ 1, 1, 1 });
-        mesh.index_count += indices_per_face;
-    }
+    add_face_vertices(vertices, glm::ivec3{ 0, 0, 0 }, glm::ivec3{ 1, 1, 1 });
+    mesh.index_count = 6 * indices_per_face;
 
     glGenVertexArrays(1, &mesh.vao);
     glBindVertexArray(mesh.vao);
@@ -137,9 +224,62 @@ auto mesh_cube(GLuint ebo) -> Mesh
     return mesh;
 }
 
-auto mesh_chunk(const Chunk& chunk) -> Mesh
+auto mesh_chunk(const Chunk& chunk, GLuint ebo) -> Mesh
 {
     Mesh mesh { };
+    std::vector<Cube_vertex> vertices;
+    std::bitset<blocks_per_chunk> visited;
+
+    // TODO: this function is NOT finished, still need to implement...
+    //       - OpenGL calls
+    //       - adding the vertices
+    // these should be quick to implement though
+ 
+    // this code isn't very pretty but...
+    for (int y{ 0 }; y < chunk_size; ++y) {
+        for (int z{ 0 }; z < chunk_size; ++z) {
+            for (int x{ 0 }; x < chunk_size; ++x) {
+                const int index{ pos_to_index(x, y, z) };
+                if (visited[index] || block_transparent(chunk.get_block(x, y, z))) {
+                    continue;
+                }
+                else {
+                    visited[index] = true;
+                }
+
+                const glm::ivec3 pos{ x, y, z };
+                glm::ivec3 size{ 0, 0, 0 };
+
+                // Expansion is specifically coded to go in the order of x, z,
+                // y. The sizes are incremented once more after the loops
+                // becuase before the increment size holds the amount that the
+                // cube has expanded. The actual size of the cube is needed
+                // for mark_expansion for the next axis to work correctly.
+
+                // tdlr: I feel like there's a more elegant way to do this
+                //       BUT
+                //       it works :D
+                
+                while (can_expand(Face_direction::pos_x, visited, pos, size)) {
+                    ++size.x;
+                    mark_expansion(Face_direction::pos_x, visited, pos, size);
+                }
+                ++size.x;
+
+                while (can_expand(Face_direction::pos_z, visited, pos, size)) {
+                    ++size.z;
+                    mark_expansion(Face_direction::pos_z, visited, pos, size);
+                }
+                ++size.z;
+
+                while (can_expand(Face_direction::pos_y, visited, pos, size)) {
+                    ++size.y;
+                    mark_expansion(Face_direction::pos_y, visited, pos, size);
+                }
+                ++size.y;
+            }
+        }
+    }
 
     return mesh;
 }

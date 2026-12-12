@@ -12,4 +12,4 @@ struct Mesh {
 
 auto create_shared_cube_ebo() -> GLuint;
 auto mesh_cube(GLuint ebo) -> Mesh;
-auto mesh_chunk(const Chunk& chunk) -> Mesh;
+auto mesh_chunk(const Chunk& chunk, GLuint ebo) -> Mesh;

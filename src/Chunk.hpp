@@ -1,10 +1,12 @@
 #pragma once
 
+#include <algorithm>
 #include <array>
 
 #include "Block.hpp"
 
-constexpr int chunk_size = 4;
+constexpr int chunk_size = 2;
+constexpr int blocks_per_chunk { chunk_size * chunk_size * chunk_size };
 
 struct Chunk_pos {
     int x;
