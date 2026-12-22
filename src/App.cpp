@@ -9,6 +9,7 @@
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/ext/matrix_clip_space.hpp>
 
+#include "Block.hpp"
 #include "Chunk.hpp"
 #include "Input_handler.hpp"
 #include "debug.hpp"
@@ -60,6 +61,7 @@ App::App()
     glEnable(GL_DEBUG_OUTPUT_SYNCHRONOUS);
     glDebugMessageCallback(gl_debug_message_callback, NULL);
     std::cout << std::boolalpha;
+    glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
 }
 
 App::~App()
@@ -106,7 +108,8 @@ void App::run()
     std::unordered_map<Chunk_pos, Render_object> chunks;
     GLuint cube_ebo{ create_shared_cube_ebo() };
     Chunk chunk {0, 0, 0};
-    chunks[chunk.get_pos()].mesh = mesh_cube(cube_ebo);
+    chunks[chunk.get_pos()].mesh = mesh_chunk(chunk, cube_ebo);
+    //chunks[chunk.get_pos()].mesh = mesh_cube(cube_ebo);
 
     // timing
     // fixed timestep

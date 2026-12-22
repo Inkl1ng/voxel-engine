@@ -230,11 +230,6 @@ auto mesh_chunk(const Chunk& chunk, GLuint ebo) -> Mesh
     std::vector<Cube_vertex> vertices;
     std::bitset<blocks_per_chunk> visited;
 
-    // TODO: this function is NOT finished, still need to implement...
-    //       - OpenGL calls
-    //       - adding the vertices
-    // these should be quick to implement though
- 
     // this code isn't very pretty but...
     for (int y{ 0 }; y < chunk_size; ++y) {
         for (int z{ 0 }; z < chunk_size; ++z) {
@@ -277,9 +272,28 @@ auto mesh_chunk(const Chunk& chunk, GLuint ebo) -> Mesh
                     mark_expansion(Face_direction::pos_y, visited, pos, size);
                 }
                 ++size.y;
+
+
+                add_face_vertices(vertices, pos, size);
+                mesh.index_count += 6 * indices_per_face;
             }
         }
     }
 
+    glGenVertexArrays(1, &mesh.vao);
+    glBindVertexArray(mesh.vao);
+
+    GLuint vbo;
+    glGenBuffers(1, &vbo);
+    glBindBuffer(GL_ARRAY_BUFFER, vbo);
+    glBufferData(GL_ARRAY_BUFFER,
+                 sizeof(Cube_vertex) * vertices.size(),
+                 vertices.data(),
+                 GL_STATIC_DRAW);
+    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), (void*)0);
+    glEnableVertexAttribArray(0);
+    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ebo);
+
     return mesh;
 }
+
