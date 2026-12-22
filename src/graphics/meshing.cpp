@@ -181,7 +181,7 @@ namespace {
 
 auto create_shared_cube_ebo() -> GLuint
 {
-    constexpr int indices_per_cube{ 6 };
+    constexpr int indices_per_cube{ 6 * 6 };
     constexpr int max_individual_cubes_per_chunk{ blocks_per_chunk / 2 };
     constexpr int max_possible_indices{ indices_per_cube * max_individual_cubes_per_chunk };
     std::vector<GLuint> indices(max_possible_indices);
