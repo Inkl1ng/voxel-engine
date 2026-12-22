@@ -37,6 +37,11 @@ auto Chunk::get_block(int x, int y, int z) const -> Block
     return m_blocks[x][y][z];
 }
 
+auto Chunk::get_block(glm::ivec3 pos) const -> Block
+{
+    return m_blocks[pos.x][pos.y][pos.z];
+}
+
 auto Chunk::get_pos() const -> Chunk_pos
 {
     return m_pos;

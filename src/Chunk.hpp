@@ -3,6 +3,8 @@
 #include <array>
 #include <functional>
 
+#include <glm/glm.hpp>
+
 #include "Block.hpp"
 
 constexpr int chunk_size = 2;
@@ -42,6 +44,7 @@ public:
 
     void set_block(int x, int y, int z, Block block);
     auto get_block(int x, int y, int z) const -> Block;
+    auto get_block(glm::ivec3 pos) const -> Block;
     auto get_pos() const -> Chunk_pos;
 
 private:

@@ -108,6 +108,7 @@ void App::run()
     std::unordered_map<Chunk_pos, Render_object> chunks;
     GLuint cube_ebo{ create_shared_cube_ebo() };
     Chunk chunk {0, 0, 0};
+    chunk.set_block(0, 1, 0, Block::block_2);
     chunks[chunk.get_pos()].mesh = mesh_chunk(chunk, cube_ebo);
     //chunks[chunk.get_pos()].mesh = mesh_cube(cube_ebo);
 

@@ -5,7 +5,6 @@
 #include <cassert>
 #include <vector>
 #include <algorithm>
-#include <iostream>
 
 #include <glad/glad.h>
 #include <glm/glm.hpp>
@@ -105,6 +104,7 @@ namespace {
     }
 
     auto can_expand(Face_direction dir,
+                    const Chunk& chunk,
                     const std::bitset<blocks_per_chunk>& visited,
                     glm::ivec3 pos,
                     glm::ivec3 size) -> bool
@@ -114,13 +114,19 @@ namespace {
         assert(dir == Face_direction::pos_x
                || dir == Face_direction::pos_y
                || dir == Face_direction::pos_z);
+        auto is_valid = [pos, size, &chunk, &visited](glm::ivec3 new_pos) -> bool {
+            const bool same_block_type{ chunk.get_block(pos) == chunk.get_block(new_pos) };
+            const bool is_visited{ visited[pos_to_index(new_pos)] };
+
+            return same_block_type && !is_visited;
+        };
 
         if (dir == Face_direction::pos_x) {
             const int new_x{ pos.x + size.x + 1 };
             if (new_x >= chunk_size) {
                 return false;
             }
-            return !visited[pos_to_index(new_x, pos.y, pos.z)];
+            return is_valid(glm::ivec3{ new_x, pos.y, pos.z });
         }
         else if (dir == Face_direction::pos_z) {
             const int new_z{ pos.z + size.z + 1 };
@@ -129,7 +135,7 @@ namespace {
             }
 
             for (int x{ pos.x }; x < pos.x + size.x; ++x) {
-                if (visited[pos_to_index(x, pos.y, new_z)]) {
+                if (!is_valid(glm::ivec3{ x, pos.y, new_z })) {
                     return false;
                 }
             }
@@ -144,7 +150,7 @@ namespace {
 
             for (int x{ pos.x }; x < pos.x + size.x; ++x) {
                 for (int z{ pos.z }; z < pos.z + size.z; ++z) {
-                    if (visited[pos_to_index(x, new_y, z)]) {
+                    if (!is_valid(glm::ivec3{ x, new_y, z })) {
                         return false;
                     }
                 }
@@ -255,19 +261,19 @@ auto mesh_chunk(const Chunk& chunk, GLuint ebo) -> Mesh
                 //       BUT
                 //       it works :D
                 
-                while (can_expand(Face_direction::pos_x, visited, pos, size)) {
+                while (can_expand(Face_direction::pos_x, chunk, visited, pos, size)) {
                     ++size.x;
                     mark_expansion(Face_direction::pos_x, visited, pos, size);
                 }
                 ++size.x;
 
-                while (can_expand(Face_direction::pos_z, visited, pos, size)) {
+                while (can_expand(Face_direction::pos_z, chunk, visited, pos, size)) {
                     ++size.z;
                     mark_expansion(Face_direction::pos_z, visited, pos, size);
                 }
                 ++size.z;
 
-                while (can_expand(Face_direction::pos_y, visited, pos, size)) {
+                while (can_expand(Face_direction::pos_y, chunk, visited, pos, size)) {
                     ++size.y;
                     mark_expansion(Face_direction::pos_y, visited, pos, size);
                 }
