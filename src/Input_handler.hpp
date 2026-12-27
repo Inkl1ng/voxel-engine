@@ -7,11 +7,16 @@
 
 #include "Player.hpp"
 
+enum class Keybind_type {
+    repeat,
+    toggle
+};
+
 class Input_handler {
 public:
     Input_handler(GLFWwindow* window, Player& player);
 
-    void add_keybind(int key, std::function<void()> cmd);
+    void add_keybind(int key, std::function<void()> cmd, Keybind_type type);
     void remove_keybind(int key);
 
     void key_callback(GLFWwindow* window, int key, int scancode, int action, int mods);
@@ -20,8 +25,15 @@ public:
     void update(float delta_time);
 
 private:
+    struct Keybind {
+        std::function<void()> func;
+        Keybind_type type;
+    };
+
     std::map<int, bool> m_keys_pressed;
-    std::map<int, std::function<void()>> m_keybinds;
+    // only used with toggles
+    std::map<int, bool> m_activated_since_last_press;
+    std::map<int, Keybind> m_keybinds;
     float last_x_pos;
     float last_y_pos;
     Player& m_player;

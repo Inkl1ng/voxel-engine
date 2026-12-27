@@ -29,14 +29,14 @@ Input_handler::Input_handler(GLFWwindow* window, Player& player)
     int window_width;
     int window_height;
     glfwGetWindowSize(window, &window_width, &window_height);
-    last_x_pos = window_width / 2;
-    last_y_pos = window_height / 2;
+    last_x_pos = static_cast<float>(window_width) / 2;
+    last_y_pos = static_cast<float>(window_height) / 2;
 }
 
-void Input_handler::add_keybind(int key, std::function<void()> cmd)
+void Input_handler::add_keybind(int key, std::function<void()> cmd, Keybind_type type)
 {
     m_keys_pressed[key] = false;
-    m_keybinds[key] = cmd;
+    m_keybinds[key] = Keybind{ cmd, type };
 }
 
 void Input_handler::remove_keybind(int key)
@@ -47,12 +47,22 @@ void Input_handler::remove_keybind(int key)
 
 void Input_handler::key_callback(GLFWwindow* window, int key, int scancode, int action, int mods)
 {
-    const bool is_binded = m_keybinds.find(key) != m_keybinds.end();
+    const bool bound = m_keybinds.find(key) != m_keybinds.end();
+
+    if (!bound) {
+        return;
+    }
+
     // need to ignore repeat
     // not ignoring repeat means that the state of the key will always be stored as not pressed
-    if (is_binded && action != GLFW_REPEAT) {
-        m_keys_pressed[key] = action == GLFW_PRESS;
+    if (action == GLFW_REPEAT) {
+        return;
     }
+    if (m_keybinds[key].type == Keybind_type::toggle && action == GLFW_RELEASE) {
+        m_activated_since_last_press[key] = false;
+    }
+
+    m_keys_pressed[key] = action == GLFW_PRESS;
 }
 
 void Input_handler::cursor_position_callback(GLFWwindow* window, double x_pos, double y_pos)
@@ -79,8 +89,17 @@ void Input_handler::cursor_position_callback(GLFWwindow* window, double x_pos, d
 void Input_handler::update(float delta_time)
 {
     for (auto& [key, pressed] : m_keys_pressed) {
-        if (pressed) {
-            m_keybinds[key]();
+        if (!pressed) {
+            continue;
+        }
+
+        if (m_keybinds[key].type == Keybind_type::repeat) {
+            m_keybinds[key].func();
+        }
+        else if (m_keybinds[key].type == Keybind_type::toggle &&
+                 !m_activated_since_last_press[key]) {
+           m_keybinds[key].func();
+           m_activated_since_last_press[key] = true;
         }
     }
 
