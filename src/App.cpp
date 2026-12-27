@@ -61,7 +61,6 @@ App::App()
     glEnable(GL_DEBUG_OUTPUT_SYNCHRONOUS);
     glDebugMessageCallback(gl_debug_message_callback, NULL);
     std::cout << std::boolalpha;
-    glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
 }
 
 App::~App()
@@ -79,27 +78,52 @@ void App::run()
     // keybinds
     input_handler.add_keybind(
         GLFW_KEY_W,
-        std::bind(&Player::move, &player, Player::Movement::forward)
+        std::bind(&Player::move, &player, Player::Movement::forward),
+        Keybind_type::repeat
     );
     input_handler.add_keybind(
         GLFW_KEY_S,
-        std::bind(&Player::move, &player, Player::Movement::backward)
+        std::bind(&Player::move, &player, Player::Movement::backward),
+        Keybind_type::repeat
     );
     input_handler.add_keybind(
         GLFW_KEY_A,
-        std::bind(&Player::move, &player, Player::Movement::left)
+        std::bind(&Player::move, &player, Player::Movement::left),
+        Keybind_type::repeat
     );
     input_handler.add_keybind(
         GLFW_KEY_D,
-        std::bind(&Player::move, &player, Player::Movement::right)
+        std::bind(&Player::move, &player, Player::Movement::right),
+        Keybind_type::repeat
     );
     input_handler.add_keybind(
         GLFW_KEY_SPACE,
-        std::bind(&Player::move, &player, Player::Movement::up)
+        std::bind(&Player::move, &player, Player::Movement::up),
+        Keybind_type::repeat
     );
     input_handler.add_keybind(
         GLFW_KEY_LEFT_SHIFT,
-        std::bind(&Player::move, &player, Player::Movement::down)
+        std::bind(&Player::move, &player, Player::Movement::down),
+        Keybind_type::repeat
+    );
+
+    struct {
+        bool draw_wireframes;
+    } debug_toggles = { false };
+
+    input_handler.add_keybind(
+        GLFW_KEY_F1,
+        [&debug_toggles]() {
+            if (debug_toggles.draw_wireframes) {
+                glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
+                debug_toggles.draw_wireframes = false;
+            }
+            else {
+                glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
+                debug_toggles.draw_wireframes = true;
+            }
+        },
+        Keybind_type::toggle
     );
 
     // rendering
