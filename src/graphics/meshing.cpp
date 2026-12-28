@@ -4,7 +4,6 @@
 #include <bitset>
 #include <cassert>
 #include <vector>
-#include <algorithm>
 
 #include <glad/glad.h>
 #include <glm/glm.hpp>
@@ -85,12 +84,31 @@ namespace {
     {
         for (auto direction : face_directions) {
             const auto direction_index{ static_cast<int>(direction) };
-            const auto add_vertex = [&vertices, position, size](const Cube_vertex& c) {
-                vertices.push_back(c);
+
+            for (const auto& vertex: cube_faces[direction_index]) {
+                vertices.push_back(vertex);
                 vertices.back().pos *= size;
                 vertices.back().pos += position;
-            };
-            std::ranges::for_each(cube_faces[direction_index], add_vertex);
+
+                // need to multiply texture coordinates to allow textures to repeat
+                switch (direction) {
+                case Face_direction::pos_x:
+                case Face_direction::neg_x:
+                    vertices.back().texture_coords.s *= size.z;
+                    vertices.back().texture_coords.t *= size.y;
+                    break;
+                case Face_direction::pos_y:
+                case Face_direction::neg_y:
+                    vertices.back().texture_coords.s *= size.z;
+                    vertices.back().texture_coords.t *= size.x;
+                    break;
+                case Face_direction::pos_z:
+                case Face_direction::neg_z:
+                    vertices.back().texture_coords.s *= size.x;
+                    vertices.back().texture_coords.t *= size.y;
+                    break;
+                }
+            }
         }
     }
 

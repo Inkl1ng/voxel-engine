@@ -31,7 +31,6 @@ namespace {
     }
 }
 
-
 App::App()
 {
     // GLFW and window initialization
@@ -77,7 +76,7 @@ App::~App()
 
 void App::run()
 {
-    Shader shader("shaders/triangle.vert", "shaders/triangle.frag");
+    Shader shader("shaders/chunk.vert", "shaders/chunk.frag");
 
     Player player(glm::vec3(0.0f, 0.0f, -3.0f));
     Input_handler input_handler(m_window, player);
@@ -139,15 +138,7 @@ void App::run()
     std::unordered_map<Chunk_pos, Render_object> chunks;
     GLuint cube_ebo{ create_shared_cube_ebo() };
     Chunk chunk {0, 0, 0};
-    chunk.set_block(0, 0, 1, Block::block_2);
-    chunk.set_block(0, 1, 0, Block::block_2);
-    chunk.set_block(0, 1, 1, Block::block_2);
-    chunk.set_block(1, 0, 0, Block::block_2);
-    chunk.set_block(1, 0, 1, Block::block_2);
-    chunk.set_block(1, 1, 0, Block::block_2);
-    chunk.set_block(1, 1, 1, Block::block_2);
     chunks[chunk.get_pos()].mesh = mesh_chunk(chunk, cube_ebo);
-    //chunks[chunk.get_pos()].mesh = mesh_cube(cube_ebo);
     
     int width;
     int height;
@@ -157,6 +148,8 @@ void App::run()
     GLuint texture;
     glGenTextures(1, &texture);
     glBindTexture(GL_TEXTURE_2D, texture);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST_MIPMAP_LINEAR);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
     glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, width, height, 0, GL_RGB, GL_UNSIGNED_BYTE, data);
