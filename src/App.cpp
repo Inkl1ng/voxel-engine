@@ -2,12 +2,12 @@
 
 #include <iostream>
 #include <functional>
-#include <map>
 
 #include <glad/glad.h>
 #include <GLFW/glfw3.h>
 #include <glm/gtc/matrix_transform.hpp>
-#include <glm/ext/matrix_clip_space.hpp>
+#define STB_IMAGE_IMPLEMENTATION
+#include "stb_image.h"
 
 #include "Block.hpp"
 #include "Chunk.hpp"
@@ -19,8 +19,18 @@
 #include "graphics/meshing.hpp"
 #include "graphics/render.hpp"
 
-constexpr int window_width = 800;
-constexpr int window_height = 600;
+namespace {
+    constexpr int window_width = 800;
+    constexpr int window_height = 600;
+
+    void terminate(const std::string& error_msg)
+    {
+        std::cerr << error_msg << '\n';
+        glfwTerminate();
+        std::exit(-1);
+    }
+}
+
 
 App::App()
 {
@@ -40,22 +50,19 @@ App::App()
 
     m_window = glfwCreateWindow(window_width, window_height, "Voxel engine", NULL, NULL);
     if (m_window == NULL) {
-        std::cerr << "Failed to create GLFW window\n";
-        glfwTerminate();
-        std::exit(-1);
+        terminate("Failed to create GLFW window");
     }
     glfwMakeContextCurrent(m_window);
     glfwSetInputMode(m_window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
 
     if (!gladLoadGLLoader((GLADloadproc)glfwGetProcAddress))
     {
-        std::cerr << "Failed to initialize GLAD\n";
-        glfwTerminate();
-        std::exit(-1);
+        terminate("Failed to initialize GLAD");
     }
 
     glViewport(0, 0, 800, 600);
     glClearColor(0.2f, 0.3f, 0.3f, 1.0f);
+    glEnable(GL_DEPTH_TEST);
 
     // debug
     glEnable(GL_DEBUG_OUTPUT_SYNCHRONOUS);
@@ -132,9 +139,30 @@ void App::run()
     std::unordered_map<Chunk_pos, Render_object> chunks;
     GLuint cube_ebo{ create_shared_cube_ebo() };
     Chunk chunk {0, 0, 0};
+    chunk.set_block(0, 0, 1, Block::block_2);
     chunk.set_block(0, 1, 0, Block::block_2);
+    chunk.set_block(0, 1, 1, Block::block_2);
+    chunk.set_block(1, 0, 0, Block::block_2);
+    chunk.set_block(1, 0, 1, Block::block_2);
+    chunk.set_block(1, 1, 0, Block::block_2);
+    chunk.set_block(1, 1, 1, Block::block_2);
     chunks[chunk.get_pos()].mesh = mesh_chunk(chunk, cube_ebo);
     //chunks[chunk.get_pos()].mesh = mesh_cube(cube_ebo);
+    
+    int width;
+    int height;
+    int num_channels;
+    unsigned char* data = stbi_load("assets/textures/block_1.jpg", &width, &height, &num_channels, 0);
+
+    GLuint texture;
+    glGenTextures(1, &texture);
+    glBindTexture(GL_TEXTURE_2D, texture);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST_MIPMAP_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, width, height, 0, GL_RGB, GL_UNSIGNED_BYTE, data);
+    glGenerateMipmap(GL_TEXTURE_2D);
+
+    stbi_image_free(data);
 
     // timing
     // fixed timestep
@@ -155,7 +183,7 @@ void App::run()
             accumulator -= delta_time;
         }
 
-        glClear(GL_COLOR_BUFFER_BIT);
+        glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
         constexpr float aspect_ratio = static_cast<float>(window_width) / static_cast<float>(window_height);
         glm::mat4 projection = glm::perspective(glm::radians(90.0f), aspect_ratio, 0.1f, 100.0f);
@@ -164,6 +192,7 @@ void App::run()
         shader.set_mat4("projection", projection);
         shader.set_mat4("view", player.get_view_matrix());
 
+        glBindTexture(GL_TEXTURE_2D, texture);
         renderer.draw(chunks[chunk.get_pos()]);
 
         glfwSwapBuffers(m_window);
@@ -177,3 +206,4 @@ void App::poll_events()
         glfwSetWindowShouldClose(m_window, true);
     }
 }
+

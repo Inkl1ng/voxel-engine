@@ -33,6 +33,7 @@ namespace {
 
     struct Cube_vertex {
         glm::vec3 pos;
+        glm::vec2 texture_coords;
     };
 
     constexpr int vertices_per_face{ 4 };
@@ -41,40 +42,40 @@ namespace {
     constexpr std::array<std::array<Cube_vertex, vertices_per_face>, faces_per_cube> cube_faces{ {
         //               positions
         { // pos x face
-            Cube_vertex{ glm::vec3{ 1.0f, 0.0f, 1.0f } }, // bottom left  index 0
-            Cube_vertex{ glm::vec3{ 1.0f, 0.0f, 0.0f } }, // bottom right index 1
-            Cube_vertex{ glm::vec3{ 1.0f, 1.0f, 0.0f } }, // top right    index 2
-            Cube_vertex{ glm::vec3{ 1.0f, 1.0f, 1.0f } }, // top left     index 3
+            Cube_vertex{ glm::vec3{ 1.0f, 0.0f, 1.0f }, glm::vec2{ 0.0f, 0.0f } }, // bottom left  index 0
+            Cube_vertex{ glm::vec3{ 1.0f, 0.0f, 0.0f }, glm::vec2{ 1.0f, 0.0f } }, // bottom right index 1
+            Cube_vertex{ glm::vec3{ 1.0f, 1.0f, 0.0f }, glm::vec2{ 1.0f, 1.0f } }, // top right    index 2
+            Cube_vertex{ glm::vec3{ 1.0f, 1.0f, 1.0f }, glm::vec2{ 0.0f, 1.0f } }, // top left     index 3
         },
         { // pos y face
-            Cube_vertex{ glm::vec3{ 0.0f, 1.0f, 0.0f } }, // bottom left  index 0
-            Cube_vertex{ glm::vec3{ 0.0f, 1.0f, 1.0f } }, // bottom right index 1
-            Cube_vertex{ glm::vec3{ 1.0f, 1.0f, 1.0f } }, // top right    index 2
-            Cube_vertex{ glm::vec3{ 1.0f, 1.0f, 0.0f } }, // top left     index 3
+            Cube_vertex{ glm::vec3{ 0.0f, 1.0f, 0.0f }, glm::vec2{ 0.0f, 0.0f } }, // bottom left  index 0
+            Cube_vertex{ glm::vec3{ 0.0f, 1.0f, 1.0f }, glm::vec2{ 1.0f, 0.0f } }, // bottom right index 1
+            Cube_vertex{ glm::vec3{ 1.0f, 1.0f, 1.0f }, glm::vec2{ 1.0f, 1.0f } }, // top right    index 2
+            Cube_vertex{ glm::vec3{ 1.0f, 1.0f, 0.0f }, glm::vec2{ 0.0f, 1.0f } }, // top left     index 3
         },
         { // pos z face
-            Cube_vertex{ glm::vec3{ 0.0f, 0.0f, 1.0f } }, // bottom left  index 0
-            Cube_vertex{ glm::vec3{ 1.0f, 0.0f, 1.0f } }, // bottom right index 1
-            Cube_vertex{ glm::vec3{ 1.0f, 1.0f, 1.0f } }, // top right    index 2
-            Cube_vertex{ glm::vec3{ 0.0f, 1.0f, 1.0f } }, // top left     index 3
+            Cube_vertex{ glm::vec3{ 0.0f, 0.0f, 1.0f }, glm::vec2{ 0.0f, 0.0f } }, // bottom left  index 0
+            Cube_vertex{ glm::vec3{ 1.0f, 0.0f, 1.0f }, glm::vec2{ 1.0f, 0.0f } }, // bottom right index 1
+            Cube_vertex{ glm::vec3{ 1.0f, 1.0f, 1.0f }, glm::vec2{ 1.0f, 1.0f } }, // top right    index 2
+            Cube_vertex{ glm::vec3{ 0.0f, 1.0f, 1.0f }, glm::vec2{ 0.0f, 1.0f } }, // top left     index 3
         },
         { // neg x face
-            Cube_vertex{ glm::vec3{ 0.0f, 0.0f, 0.0f } }, // bottom left  index 0
-            Cube_vertex{ glm::vec3{ 0.0f, 0.0f, 1.0f } }, // bottom right index 1
-            Cube_vertex{ glm::vec3{ 0.0f, 1.0f, 1.0f } }, // top right    index 2
-            Cube_vertex{ glm::vec3{ 0.0f, 1.0f, 0.0f } }, // top left     index 3
+            Cube_vertex{ glm::vec3{ 0.0f, 0.0f, 0.0f }, glm::vec2{ 0.0f, 0.0f } }, // bottom left  index 0
+            Cube_vertex{ glm::vec3{ 0.0f, 0.0f, 1.0f }, glm::vec2{ 1.0f, 0.0f } }, // bottom right index 1
+            Cube_vertex{ glm::vec3{ 0.0f, 1.0f, 1.0f }, glm::vec2{ 1.0f, 1.0f } }, // top right    index 2
+            Cube_vertex{ glm::vec3{ 0.0f, 1.0f, 0.0f }, glm::vec2{ 0.0f, 1.0f } }, // top left     index 3
         },
         { // neg y face
-            Cube_vertex{ glm::vec3{ 0.0f, 0.0f, 1.0f } }, // bottom left  index 0
-            Cube_vertex{ glm::vec3{ 0.0f, 0.0f, 0.0f } }, // bottom right index 1
-            Cube_vertex{ glm::vec3{ 1.0f, 0.0f, 0.0f } }, // top right    index 2
-            Cube_vertex{ glm::vec3{ 1.0f, 0.0f, 1.0f } }, // top left     index 3
+            Cube_vertex{ glm::vec3{ 0.0f, 0.0f, 1.0f }, glm::vec2{ 0.0f, 0.0f } }, // bottom left  index 0
+            Cube_vertex{ glm::vec3{ 0.0f, 0.0f, 0.0f }, glm::vec2{ 1.0f, 0.0f } }, // bottom right index 1
+            Cube_vertex{ glm::vec3{ 1.0f, 0.0f, 0.0f }, glm::vec2{ 1.0f, 1.0f } }, // top right    index 2
+            Cube_vertex{ glm::vec3{ 1.0f, 0.0f, 1.0f }, glm::vec2{ 0.0f, 1.0f } }, // top left     index 3
         },
         { // neg z face
-            Cube_vertex{ glm::vec3{ 1.0f, 0.0f, 0.0f } }, // bottom left  index 0
-            Cube_vertex{ glm::vec3{ 0.0f, 0.0f, 0.0f } }, // bottom right index 1
-            Cube_vertex{ glm::vec3{ 0.0f, 1.0f, 0.0f } }, // top right    index 2
-            Cube_vertex{ glm::vec3{ 1.0f, 1.0f, 0.0f } }, // top left     index 3
+            Cube_vertex{ glm::vec3{ 1.0f, 0.0f, 0.0f }, glm::vec2{ 0.0f, 0.0f } }, // bottom left  index 0
+            Cube_vertex{ glm::vec3{ 0.0f, 0.0f, 0.0f }, glm::vec2{ 1.0f, 0.0f } }, // bottom right index 1
+            Cube_vertex{ glm::vec3{ 0.0f, 1.0f, 0.0f }, glm::vec2{ 1.0f, 1.0f } }, // top right    index 2
+            Cube_vertex{ glm::vec3{ 1.0f, 1.0f, 0.0f }, glm::vec2{ 0.0f, 1.0f } }, // top left     index 3
         }
     } };
 
@@ -223,8 +224,10 @@ auto mesh_cube(GLuint ebo) -> Mesh
                  sizeof(Cube_vertex) * vertices.size(),
                  vertices.data(),
                  GL_STATIC_DRAW);
-    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), (void*)0);
+    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 5 * sizeof(float), (void*)0);
+    glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, 5 * sizeof(float), (void*)(3 * sizeof(float)));
     glEnableVertexAttribArray(0);
+    glEnableVertexAttribArray(1);
     glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ebo);
 
     return mesh;
@@ -296,8 +299,10 @@ auto mesh_chunk(const Chunk& chunk, GLuint ebo) -> Mesh
                  sizeof(Cube_vertex) * vertices.size(),
                  vertices.data(),
                  GL_STATIC_DRAW);
-    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), (void*)0);
+    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 5 * sizeof(float), (void*)0);
+    glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, 5 * sizeof(float), (void*)(3 * sizeof(float)));
     glEnableVertexAttribArray(0);
+    glEnableVertexAttribArray(1);
     glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ebo);
 
     return mesh;
