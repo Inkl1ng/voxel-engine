@@ -16,6 +16,14 @@ void Player::receive_cursor_offset(float x_offset, float y_offset)
 {
     m_yaw += x_offset;
     m_pitch += y_offset;
+
+    constexpr auto max_pitch{ 89.0 };
+    if (m_pitch > max_pitch) {
+        m_pitch = max_pitch;
+    }
+    else if (m_pitch < -1 * max_pitch) {
+        m_pitch = -1 * max_pitch;
+    }
 }
 
 void Player::move(Player::Movement movement) {
