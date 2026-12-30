@@ -11,6 +11,7 @@ find_package(glad CONFIG REQUIRED)
 find_package(glfw3 CONFIG REQUIRED)
 find_package(glm CONFIG REQUIRED)
 find_package(Stb REQUIRED)
+find_package(Freetype REQUIRED)
 
 add_executable(voxel-engine
     "src/main.cpp"
@@ -24,5 +25,5 @@ add_executable(voxel-engine
     "src/graphics/meshing.cpp"
     "src/graphics/render.cpp"
 )
-target_link_libraries(voxel-engine PRIVATE glad::glad glfw glm::glm)
+target_link_libraries(voxel-engine PRIVATE glad::glad glfw glm::glm Freetype::Freetype)
 target_include_directories(voxel-engine PRIVATE ${Stb_INCLUDE_DIR} "${CMAKE_CURRENT_SOURCE_DIR}/src")
