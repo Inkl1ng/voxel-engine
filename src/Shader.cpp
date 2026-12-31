@@ -59,13 +59,13 @@ Shader::Shader(const std::string& vert_path, const std::string& frag_path)
     glDeleteShader(frag_shader);
 }
 
-Shader::Shader(Shader &&other)
+Shader::Shader(Shader &&other) noexcept
     : m_program {other.m_program}
 {
     other.m_program = 0;
 }
 
-auto Shader::operator=(Shader &&other) -> Shader &
+auto Shader::operator=(Shader &&other) noexcept -> Shader &
 {
     if(this != &other)
     {

@@ -10,10 +10,10 @@ public:
     Shader(const std::string& vert_path, const std::string& frag_path);
 
     Shader(const Shader& other) = delete;
-    Shader(Shader&& other);
+    Shader(Shader&& other) noexcept;
 
     auto operator=(const Shader& other) -> Shader& = delete;
-    auto operator=(Shader&& other) ->Shader&;
+    auto operator=(Shader&& other) noexcept ->Shader&;
 
     ~Shader();
 

@@ -1,6 +1,10 @@
 #include "debug.hpp"
 
 #include <stdio.h>
+#include <iostream>
+#include <string>
+
+#include <GLFW/glfw3.h>
 
 void APIENTRY gl_debug_message_callback(GLenum source, GLenum type, GLuint id,
                             GLenum severity, GLsizei length,
@@ -41,5 +45,12 @@ void APIENTRY gl_debug_message_callback(GLenum source, GLenum type, GLuint id,
 
     printf("%d: %s of %s severity, raised from %s: %s\n",
             id, _type, _severity, _source, msg);
+}
+
+void terminate_program(const std::string& error_msg)
+{
+    std::cerr << error_msg << '\n';
+    glfwTerminate();
+    std::exit(-1);
 }
 

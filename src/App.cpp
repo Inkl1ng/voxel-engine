@@ -1,4 +1,5 @@
 #include "App.hpp"
+#include "graphics/text.hpp"
 
 #include <iostream>
 #include <functional>
@@ -20,19 +21,13 @@
 #include "Shader.hpp"
 #include "Player.hpp"
 
+#include "graphics/Font.hpp"
 #include "graphics/meshing.hpp"
 #include "graphics/render.hpp"
 
 namespace {
     constexpr int window_width = 800;
     constexpr int window_height = 600;
-
-    void terminate(const std::string& error_msg)
-    {
-        std::cerr << error_msg << '\n';
-        glfwTerminate();
-        std::exit(-1);
-    }
 }
 
 App::App()
@@ -53,19 +48,21 @@ App::App()
 
     m_window = glfwCreateWindow(window_width, window_height, "Voxel engine", NULL, NULL);
     if (m_window == NULL) {
-        terminate("Failed to create GLFW window");
+        terminate_program("Failed to create GLFW window");
     }
     glfwMakeContextCurrent(m_window);
     glfwSetInputMode(m_window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
 
     if (!gladLoadGLLoader((GLADloadproc)glfwGetProcAddress))
     {
-        terminate("Failed to initialize GLAD");
+        terminate_program("Failed to initialize GLAD");
     }
 
     glViewport(0, 0, 800, 600);
     glClearColor(0.2f, 0.3f, 0.3f, 1.0f);
     glEnable(GL_DEPTH_TEST);
+    glEnable(GL_BLEND);
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 
     // debug
     glEnable(GL_DEBUG_OUTPUT_SYNCHRONOUS);
@@ -73,7 +70,7 @@ App::App()
     std::cout << std::boolalpha;
 
     if (FT_Init_FreeType(&m_ft)) {
-        terminate("Failed to load FreeType");
+        terminate_program("Failed to load FreeType");
     }
 }
 
@@ -169,96 +166,22 @@ void App::run()
     stbi_image_free(data);
 
     // text
+    Font vcr_osd_mono{ m_ft, "assets/fonts/VCR_OSD_MONO.ttf" };
+    Text_collection gui{ vcr_osd_mono };
+    gui.add_text("Made by Inkl1ng", 0, 0);
+    gui.finish_text();
     
-    FT_Face face;
-    if (FT_New_Face(m_ft, "assets/fonts/VCR_OSD_MONO.ttf", 0, &face)) {
-        terminate("Failed to load font");
-    }
-    FT_Set_Pixel_Sizes(face, 0, 48);
-
-    struct Character {
-        GLuint texture_id;
-        glm::ivec2 size;
-        glm::ivec2 bearing;
-        signed long advance;
-    };
-    std::array<Character, 128> characters;
-    glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
-    for (unsigned char c{ 0 }; c < 128; ++c) {
-        if (FT_Load_Char(face, c, FT_LOAD_RENDER)) {
-            terminate("Failed to load character" + std::to_string(c));
-        }
-        
-        GLuint texture;
-        glGenTextures(1, &texture);
-        glBindTexture(GL_TEXTURE_2D, texture);
-        glTexImage2D(
-            GL_TEXTURE_2D,
-            0,
-            GL_RED,
-            face->glyph->bitmap.width,
-            face->glyph->bitmap.rows,
-            0,
-            GL_RED,
-            GL_UNSIGNED_BYTE,
-            face->glyph->bitmap.buffer
-        );
-
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-        characters[c] = {
-            .texture_id = texture,
-            .size = glm::ivec2{ face->glyph->bitmap.width, face->glyph->bitmap.rows },
-            .bearing = glm::ivec2{ face->glyph->bitmap_left, face->glyph->bitmap_top },
-            .advance = face->glyph->advance.x
-        };
-    }
-
-    FT_Done_Face(face);
-
     glm::mat4 ortho_projection{ glm::ortho(0.0f, static_cast<float>(window_width), 0.0f, static_cast<float>(window_height)) };
     Shader text_shader{ "shaders/text.vert", "shaders/text.frag" };
-
-    glEnable(GL_BLEND);
-    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-
-    const float x_pos{ static_cast<float>(characters['x'].bearing.x) };
-    const float y_pos{ static_cast<float>(characters['x'].size.y - characters['x'].bearing.y) };
-    const float character_width{ static_cast<float>(characters['x'].size.x) };
-    const float character_height{ static_cast<float>(characters['x'].size.y) };
-
-    float text_vertices[] = {
-        x_pos, y_pos + character_height, 0.0f, 0.0f,
-        x_pos, y_pos,                    0.0f, 1.0f,
-        x_pos + character_width, y_pos,  1.0f, 1.0f,
-
-        x_pos, y_pos + character_height, 0.0f, 0.0f,
-        x_pos + character_width, y_pos,  1.0f, 1.0f,
-        x_pos + character_width, y_pos + character_height, 1.0f, 0.0f
-    };
-
-    GLuint text_vao;
-    GLuint text_vbo;
-    glGenVertexArrays(1, &text_vao);
-    glBindVertexArray(text_vao);
-    glGenBuffers(1, &text_vbo);
-    glBindBuffer(GL_ARRAY_BUFFER, text_vbo);
-    glBufferData(GL_ARRAY_BUFFER, sizeof(float) * 6 * 4, text_vertices, GL_STATIC_DRAW);
-    glVertexAttribPointer(0, 4, GL_FLOAT, GL_FALSE, 4 * sizeof(float), 0);
-    glEnableVertexAttribArray(0);
-    glBindVertexArray(0);
-
-    // TODO: finish the rest of text rendering
-    // for now I want to get the LearnOpenGL version implemented
-    // later on I can implement a version that will be faster
 
     // timing
     // fixed timestep
     constexpr float delta_time = 0.02f;
     float accumulator = 0.0f;
     float last_frame = 0.0f;
+
+    constexpr float aspect_ratio = static_cast<float>(window_width) / static_cast<float>(window_height);
+    glm::mat4 perspective_projection = glm::perspective(glm::radians(90.0f), aspect_ratio, 0.1f, 100.0f);
 
     // main loop
     while (!glfwWindowShouldClose(m_window)) {
@@ -276,11 +199,9 @@ void App::run()
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
         glEnable(GL_DEPTH_TEST);
 
-        constexpr float aspect_ratio = static_cast<float>(window_width) / static_cast<float>(window_height);
-        glm::mat4 projection = glm::perspective(glm::radians(90.0f), aspect_ratio, 0.1f, 100.0f);
         shader.use();
 
-        shader.set_mat4("projection", projection);
+        shader.set_mat4("projection", perspective_projection);
         shader.set_mat4("view", player.get_view_matrix());
 
         glBindTexture(GL_TEXTURE_2D, texture);
@@ -288,11 +209,19 @@ void App::run()
 
         {
             glDisable(GL_DEPTH_TEST);
+
+            // don't want to draw the text as wireframes
+            if (debug_toggles.draw_wireframes) {
+                glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
+            }
+
             text_shader.use();
             text_shader.set_mat4("projection", ortho_projection);
-            glBindTexture(GL_TEXTURE_2D, characters['x'].texture_id);
-            glBindVertexArray(text_vao);
-            glDrawArrays(GL_TRIANGLES, 0, 6);
+            gui.draw();
+
+            if (debug_toggles.draw_wireframes) {
+                glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
+            }
         }
 
         glfwSwapBuffers(m_window);
