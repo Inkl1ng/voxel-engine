@@ -1,5 +1,4 @@
-#include "text.hpp"
-#include "graphics/Font.hpp"
+#include "Text_collection.hpp"
 
 #include <cassert>
 #include <string>

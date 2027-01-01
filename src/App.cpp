@@ -1,5 +1,4 @@
 #include "App.hpp"
-#include "graphics/text.hpp"
 
 #include <iostream>
 #include <functional>
@@ -18,10 +17,11 @@
 #include "Chunk.hpp"
 #include "Input_handler.hpp"
 #include "debug.hpp"
-#include "Shader.hpp"
 #include "Player.hpp"
 
 #include "graphics/Font.hpp"
+#include "graphics/Shader.hpp"
+#include "graphics/Text_collection.hpp"
 #include "graphics/meshing.hpp"
 #include "graphics/render.hpp"
 

@@ -18,14 +18,14 @@ add_executable(voxel-engine
     "src/App.cpp"
     "src/Block.cpp"
     "src/Chunk.cpp"
-    "src/Shader.cpp"
     "src/Player.cpp"
     "src/debug.cpp"
     "src/Input_handler.cpp"
     "src/graphics/Font.cpp"
+    "src/graphics/Shader.cpp"
+    "src/graphics/Text_collection.cpp"
     "src/graphics/meshing.cpp"
     "src/graphics/render.cpp"
-    "src/graphics/text.cpp"
 )
 target_link_libraries(voxel-engine PRIVATE glad::glad glfw glm::glm Freetype::Freetype)
 target_include_directories(voxel-engine PRIVATE ${Stb_INCLUDE_DIR} "${CMAKE_CURRENT_SOURCE_DIR}/src")
